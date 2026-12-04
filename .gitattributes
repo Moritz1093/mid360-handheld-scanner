@@ -1,0 +1,2 @@
+# Shell and Python files run on the VIM3 → always LF
+* text=auto eol=lf

@@ -1,0 +1,36 @@
+# Recordings
+*.bag
+*.bag.active
+*.mcap
+*.db3
+*.db3-shm
+*.db3-wal
+bags/
+
+# Logs
+logs/
+*.log
+
+# Build artefacts (colcon / catkin / Python)
+build/
+install/
+devel/
+log/
+__pycache__/
+*.pyc
+
+# Editor / operating system
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Local backups of VIM3 system files
+backup/
+
+# Python venv (on the VIM3 only)
+.venv/

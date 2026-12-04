@@ -1,0 +1,32 @@
+<!--
+  ROS 1 launch for the Mid-360 with selectable format (counterpart of livox_mid360_launch.py).
+  Mounted to /config so changes need no image rebuild.
+
+    roslaunch /config/livox_mid360.launch xfer_format:=0   # PointCloud2
+    roslaunch /config/livox_mid360.launch xfer_format:=1   # Livox CustomMsg
+
+  roslaunch starts the ROS master (roscore) automatically if none is running.
+-->
+<launch>
+  <arg name="xfer_format" default="0" doc="0 = PointCloud2 (PointXYZRTLT), 1 = livox_ros_driver2/CustomMsg"/>
+  <arg name="publish_freq" default="10.0" doc="point clouds per second (5.0 / 10.0 / 20.0 ...)"/>
+  <arg name="frame_id" default="livox_frame"/>
+  <arg name="user_config_path" default="/config/MID360_config.json"/>
+
+  <!-- The ROS 1 driver reads the parameters globally (as in the original msg_MID360.launch) -->
+  <param name="xfer_format" value="$(arg xfer_format)"/>
+  <param name="multi_topic" value="0"/>
+  <param name="data_src" value="0"/>
+  <param name="publish_freq" type="double" value="$(arg publish_freq)"/>
+  <param name="output_data_type" value="0"/>
+  <param name="cmdline_str" type="string" value="100000000000000"/>
+  <param name="cmdline_file_path" type="string" value="/tmp/unused.lvx"/>
+  <param name="user_config_path" type="string" value="$(arg user_config_path)"/>
+  <param name="frame_id" type="string" value="$(arg frame_id)"/>
+  <param name="enable_lidar_bag" type="bool" value="true"/>
+  <param name="enable_imu_bag" type="bool" value="true"/>
+
+  <node name="livox_lidar_publisher2" pkg="livox_ros_driver2"
+        type="livox_ros_driver2_node" required="true"
+        output="screen" args="100000000000000"/>
+</launch>

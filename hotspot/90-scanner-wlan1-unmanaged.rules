@@ -1,0 +1,4 @@
+# NetworkManager must not manage wlan1 – the hotspot runs there (hostapd, scanner-hotspot.service).
+# Deliberately a udev rule instead of unmanaged-devices in NetworkManager/conf.d: that would replace the Ubuntu list in
+# 10-globally-managed-devices.conf instead of extending it. Target: /etc/udev/rules.d/
+ACTION=="add|change", SUBSYSTEM=="net", KERNEL=="wlan1", ENV{NM_UNMANAGED}="1"

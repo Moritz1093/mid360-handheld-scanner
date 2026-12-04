@@ -1,0 +1,17 @@
+# Wi-Fi hotspot of the scanner: hostapd on wlan1, address 10.42.0.1/24. Runs in parallel to the home Wi-Fi on wlan0.
+# Installed to /etc/systemd/system/ by scripts/host_setup.sh.
+[Unit]
+Description=Scanner Wi-Fi hotspot (hostapd on wlan1)
+BindsTo=sys-subsystem-net-devices-wlan1.device
+After=sys-subsystem-net-devices-wlan1.device NetworkManager.service
+Wants=scanner-dhcp.service
+
+[Service]
+ExecStartPre=/usr/sbin/ip link set wlan1 up
+ExecStartPre=/usr/sbin/ip addr replace 10.42.0.1/24 dev wlan1
+ExecStart=/usr/sbin/hostapd /etc/hostapd/scanner-hotspot.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

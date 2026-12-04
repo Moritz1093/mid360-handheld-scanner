@@ -1,0 +1,26 @@
+# Web interface backend of the scanner
+# Install:  sudo cp ~/scanner/web/scanner-web.service /etc/systemd/system/
+#                sudo systemctl daemon-reload && sudo systemctl enable --now scanner-web
+# Log:           ~/logs/scanner-web.log (the journal is not persistent)
+[Unit]
+Description=MID360 Scanner web interface
+# Start after Docker → on shutdown stop BEFORE Docker (ExecStop can still end the recording cleanly)
+After=docker.service network-online.target
+Wants=docker.service network-online.target
+
+[Service]
+User=khadas
+Group=khadas
+WorkingDirectory=/home/khadas/scanner/web
+# Redirect port 80 → 8080 (as root, "+"): on the hotspot http://10.42.0.1 is enough, :8080 still works
+ExecStartPre=+/bin/sh -c 'iptables -t nat -C PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080 2>/dev/null || iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080'
+ExecStart=/home/khadas/scanner/web/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8080
+# Only when the system shuts down/reboots: stop a running recording via SIGINT
+# (on "systemctl restart scanner-web" the recording deliberately keeps running)
+ExecStop=/home/khadas/scanner/web/stop_hook.sh
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

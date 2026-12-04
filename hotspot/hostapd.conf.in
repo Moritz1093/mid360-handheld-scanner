@@ -1,0 +1,17 @@
+# Scanner hotspot (hostapd on wlan1). Template: host_setup.sh replaces @SSID@ and @PSK@ from
+# ~/scanner/state/hotspot.env (not in Git). Result: /etc/hostapd/scanner-hotspot.conf (root, 600).
+# Why hostapd instead of a NetworkManager hotspot: the Broadcom vendor driver (bcmdhd) aborts the WPA2 handshake
+# in wpa_supplicant's AP mode ("wl_cfg80211_get_key: Invalid algo", deauth reason 3); with hostapd it works.
+interface=wlan1
+driver=nl80211
+ssid=@SSID@
+country_code=DE
+hw_mode=g
+channel=6
+ieee80211n=1
+wmm_enabled=1
+auth_algs=1
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=@PSK@

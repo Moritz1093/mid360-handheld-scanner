@@ -1,0 +1,16 @@
+# DHCP for the scanner hotspot (dnsmasq from dnsmasq-base, DHCP only, no DNS). Phones get 10.42.0.10–100.
+# Installed to /etc/systemd/system/ by scripts/host_setup.sh.
+[Unit]
+Description=Scanner hotspot DHCP (dnsmasq on wlan1)
+BindsTo=scanner-hotspot.service
+After=scanner-hotspot.service
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --interface=wlan1 --bind-interfaces \
+  --except-interface=lo --port=0 --dhcp-range=10.42.0.10,10.42.0.100,1h --dhcp-option=3,10.42.0.1 \
+  --dhcp-authoritative --dhcp-leasefile=/run/scanner-dhcp.leases
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=scanner-hotspot.service

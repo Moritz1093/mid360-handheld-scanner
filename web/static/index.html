@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>MID360 Scanner</title>
+<link rel="stylesheet" href="style.css?v=7en">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>MID360 Scanner</h1>
+    <span id="conn" class="conn" title="Connection">●</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="rec" id="tab-rec">Record</button>
+    <button role="tab" data-view="stick" id="tab-stick">Stick &amp; scans <span class="tab-badge" id="tab-badge" hidden></span></button>
+  </nav>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main id="view-rec">
+  <!-- Scanner: ROS version + sensors -->
+  <section class="card">
+    <h2>Scanner</h2>
+    <div class="seg" id="seg-ros" role="group" aria-label="ROS version">
+      <button data-val="1">ROS 1</button>
+      <button data-val="2">ROS 2</button>
+    </div>
+    <p class="muted" id="driver-line">…</p>
+    <div class="sensors">
+      <div class="pill" id="s-lidar"><span class="lbl">LiDAR</span><span class="val">–</span></div>
+      <div class="pill" id="s-imu"><span class="lbl">IMU</span><span class="val">–</span></div>
+      <button class="small" id="btn-sensors">Check</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="card" id="card-settings">
+    <h2>Settings <button class="info" id="btn-info" aria-label="Show recommendation">i</button></h2>
+    <label class="row-label">Format</label>
+    <div class="seg" id="seg-format" role="group">
+      <button data-val="custom">CustomMsg</button>
+      <button data-val="pc2">PointCloud2</button>
+    </div>
+    <label class="row-label">Compression</label>
+    <div class="seg" id="seg-comp" role="group">
+      <button data-val="true">on</button>
+      <button data-val="false">off</button>
+    </div>
+    <div id="storage-block">
+      <label class="row-label">File format</label>
+      <div class="seg" id="seg-storage" role="group">
+        <button data-val="mcap">mcap</button>
+        <button data-val="sqlite3">sqlite3</button>
+      </div>
+    </div>
+    <p class="hint" id="deviation" hidden></p>
+  </section>
+
+  <!-- Storage -->
+  <section class="card">
+    <h2>Storage</h2>
+    <div class="bar"><div class="bar-fill" id="disk-bar"></div></div>
+    <p class="big-line"><b id="disk-free">–</b> free · enough for <b id="disk-min">–</b></p>
+    <p class="muted" id="disk-need">–</p>
+    <p class="hint warn" id="disk-warn" hidden></p>
+  </section>
+
+  <!-- Recording -->
+  <section class="card" id="card-rec">
+    <h2>Recording</h2>
+    <div id="rec-idle">
+      <label class="row-label" for="scan-name">Name (optional)</label>
+      <input id="scan-name" type="text" maxlength="32" placeholder="e.g. forest1" autocomplete="off" enterkeyhint="go">
+      <p class="muted" id="name-preview"></p>
+      <button class="huge go" id="btn-start">● Start recording</button>
+    </div>
+    <div id="rec-run" hidden>
+      <p class="rec-name" id="rec-name"></p>
+      <p class="timer" id="rec-time">00:00</p>
+      <div class="bar"><div class="bar-fill rec" id="rec-bar"></div></div>
+      <p class="muted" id="rec-info">–</p>
+      <button class="huge stop" id="btn-stop">■ Stop recording</button>
+    </div>
+  </section>
+
+  <!-- Last scan -->
+  <section class="card" id="card-last" hidden>
+    <h2>Last scan</h2>
+    <p class="rec-name" id="last-name"></p>
+    <p id="last-info"></p>
+  </section>
+
+  <!-- Shutdown -->
+  <section class="card">
+    <button class="huge secondary" id="btn-off"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-0.12em" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg> Shut down scanner</button>
+    <p class="muted">Stops a running recording cleanly, unmounts the stick and powers off.</p>
+  </section>
+</main>
+
+<main id="view-stick" hidden>
+  <!-- USB stick + transfer -->
+  <section class="card">
+    <h2>USB stick</h2>
+    <p id="stick-line">–</p>
+    <div id="export-run" hidden>
+      <p class="rec-name" id="export-name"></p>
+      <div class="bar"><div class="bar-fill" id="export-bar"></div></div>
+      <p class="muted" id="export-info"></p>
+    </div>
+    <p class="hint" id="export-last" hidden></p>
+    <button class="small wide" id="btn-eject" hidden>Eject safely</button>
+    <button class="small wide" id="btn-rescan" hidden>Search for stick again</button>
+  </section>
+
+  <!-- Recordings on the eMMC -->
+  <section class="card">
+    <h2>Recordings on the scanner</h2>
+    <p class="muted" id="scans-empty">No recordings.</p>
+    <ul class="scans" id="scans"></ul>
+  </section>
+</main>
+
+<div id="off-screen" class="off-screen" hidden>
+  <div>
+    <p class="timer"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-0.12em" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></p>
+    <h2>Scanner is shutting down …</h2>
+    <p id="off-text">Please wait.</p>
+  </div>
+</div>
+
+<!-- Popup: recommendation -->
+<dialog id="dlg-info">
+  <form method="dialog">
+    <h2 id="info-title"></h2>
+    <ul id="info-reasons"></ul>
+    <h3>Space needed per 30 min</h3>
+    <table class="tbl" id="info-table"></table>
+    <p class="muted">Measured on the VIM3 (Mid-360, 10 Hz, ~20,000 points/scan). The space check adds
+      a 10 % margin.</p>
+    <ul class="notes" id="info-notes"></ul>
+    <button class="huge">Close</button>
+  </form>
+</dialog>
+
+<!-- Confirmation -->
+<dialog id="dlg-confirm">
+  <form method="dialog">
+    <p id="confirm-text"></p>
+    <div class="two">
+      <button value="no" class="huge secondary">Cancel</button>
+      <button value="yes" class="huge stop" id="confirm-yes">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js?v=7en"></script>
+</body>
+</html>

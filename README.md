@@ -165,6 +165,9 @@ Only needed the first time or after re-flashing. All steps are collected in `scr
 | Services `scanner-hotspot`, `scanner-dhcp` | the scanner's own Wi-Fi (hostapd), address 10.42.0.1 |
 
 Only **one** container runs at a time; the web page does the switching.
+The containers bring their own Ubuntu (Noetic: 20.04, Humble: 22.04), so the Ubuntu version of the VIM3 does
+not matter for ROS. ROS 2 **Jazzy** is only needed on the PC for processing; it reads the Humble bags directly
+(see [6.](#6-data-on-the-pc)).
 
 **Steps**
 1. Flash the Khadas image *Ubuntu 22.04 Server* to the VIM3, update the Khadas platform to **version 1.7.3**
